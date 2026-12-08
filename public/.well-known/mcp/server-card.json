@@ -7,6 +7,7 @@
     "version": "1.0.0",
     "description": "Read-only travel package search for active Vumbi Ventures partner trips across Kenya and East Africa."
   },
+  "endpoint": "https://vumbiventures.com/api/mcp",
   "transport": {
     "type": "streamable-http",
     "url": "https://vumbiventures.com/api/mcp"
@@ -21,7 +22,7 @@
     {
       "name": "search_vumbi_trip_packages",
       "title": "Search Vumbi Ventures trip packages",
-      "description": "Search active partner trip packages by destination or location. Returns package titles, locations, listed prices in Kenyan shillings (KES), and links to package details. Does not book trips or submit enquiries.",
+      "description": "Search active partner trip packages by destination or location. Returns package titles, locations, listed prices in Kenyan shillings (KES), and links to package details. This tool does not book trips or submit enquiries.",
       "inputSchema": {
         "type": "object",
         "properties": {

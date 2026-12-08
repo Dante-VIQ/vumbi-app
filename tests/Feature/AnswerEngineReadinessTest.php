@@ -30,6 +30,13 @@ function jsonLd(string $html): array
     return array_map(fn ($j) => json_decode($j, true), $m[1]);
 }
 
+function schemaNodesByType(string $html): \Illuminate\Support\Collection
+{
+    return collect(jsonLd($html))->flatMap(function (array $node) {
+        return collect((array) ($node['@type'] ?? []))->mapWithKeys(fn ($type) => [$type => $node]);
+    });
+}
+
 test('FAQ extractor reads question and answer pairs and ignores other sections', function () {
     $pairs = ArticleFaq::extract(aeoPost()->description);
 
@@ -44,12 +51,8 @@ test('article pages publish Article and FAQPage schema with a real description',
     $post = aeoPost();
     $res = $this->get($post->url)->assertOk();
 
-    $types = collect(jsonLd($res->getContent()))->keyBy('@type');
-    $business = collect(jsonLd($res->getContent()))->first(fn ($node) => in_array('Organization', (array) ($node['@type'] ?? []), true));
-
-    expect($types)->toHaveKeys(['Article', 'FAQPage', 'WebSite'])
-        ->and($business)->not->toBeNull()
-        ->and($business['@type'])->toContain('Organization')->toContain('TravelAgency')
+    $types = schemaNodesByType($res->getContent());
+    expect($types)->toHaveKeys(['Article', 'FAQPage', 'Organization', 'TravelAgency', 'WebSite'])
         ->and($types['Article']['description'])->toContain('Key Facts Height')
         ->and($types['Article']['articleSection'])->toBe('Destination Guide')
         ->and($types['Article']['publisher'])->toBe(['@id' => url('/') . '#organization'])
@@ -58,20 +61,21 @@ test('article pages publish Article and FAQPage schema with a real description',
 
 test('articles without an FAQ section get no FAQPage schema', function () {
     $post = aeoPost(['description' => '<p>Just a story.</p><h2>Part one</h2><p>Text.</p>']);
-    $types = collect(jsonLd($this->get($post->url)->getContent()))->pluck('@type');
+    $types = schemaNodesByType($this->get($post->url)->getContent());
 
-    expect($types)->not->toContain('FAQPage');
+    expect($types)->not->toHaveKey('FAQPage');
 });
 
-test('organization schema points at the homepage with a stable id and the configured contact details', function () {
+test('organization schema points at the homepage with a stable id and configured contact details', function () {
     $post = aeoPost();
-    $org = collect(jsonLd($this->get($post->url)->getContent()))->first(fn ($node) => in_array('Organization', (array) ($node['@type'] ?? []), true));
+    $org = schemaNodesByType($this->get($post->url)->getContent())['Organization'];
 
     expect($org['url'])->toBe(url('/'))
         ->and($org['@id'])->toBe(url('/') . '#organization')
         ->and($org['@type'])->toContain('Organization')->toContain('TravelAgency')
         ->and($org['email'])->toBe(config('seo.email'))
-        ->and($org['email'])->not->toBe('info@vumbiventures.com')
+        ->and($org['telephone'])->toBe(config('seo.telephone'))
+        ->and($org['sameAs'])->not->toBeEmpty()
         ->and($org)->not->toHaveKey('openingHours');
 });
 
@@ -84,13 +88,24 @@ test('llms.txt lists the key pages and recent articles as plain text', function 
         ->assertSee('Serengeti Migration Guide')->assertSee('/discover', false);
 });
 
-test('robots.txt allows AI search crawlers and keeps private paths blocked for them', function () {
+test('robots.txt allows AI search crawlers, declares content signals and blocks private paths', function () {
     $robots = file_get_contents(public_path('robots.txt'));
 
     expect($robots)->toContain('User-agent: OAI-SearchBot')->toContain('User-agent: PerplexityBot')
         ->toContain('User-agent: Claude-SearchBot')->toContain('Disallow: /admin/')
         ->toContain('Content-Signal: search=yes, ai-train=no')
         ->not->toMatch('/^User-agent: GPTBot/m');
+});
+
+test('MCP server card advertises its endpoint and read-only search tool', function () {
+    $card = json_decode(file_get_contents(public_path('.well-known/mcp/server-card.json')), true);
+
+    expect($card['serverInfo']['name'])->toBe('com.vumbiventures.travel')
+        ->and($card['serverInfo']['version'])->toBe('1.0.0')
+        ->and($card['endpoint'])->toBe('https://vumbiventures.com/api/mcp')
+        ->and($card['transport']['url'])->toBe($card['endpoint'])
+        ->and($card['capabilities'])->toHaveKey('tools')
+        ->and($card['tools'][0]['name'])->toBe('search_vumbi_trip_packages');
 });
 
 test('AI crawler visits are counted per bot, path and day and ordinary visitors are not', function () {
