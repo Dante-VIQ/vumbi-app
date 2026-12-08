@@ -10,6 +10,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Redirect;
 use Throwable;
 
 class InquiryController extends Controller
@@ -18,7 +19,7 @@ class InquiryController extends Controller
     {
         // 0. Honeypot: bots fill hidden fields, humans don't.
         if ($request->filled('website')) {
-            return redirect()->route('home')->with('success', 'Thank you!');
+            return Redirect::route('home')->with('success', 'Thank you!');
         }
 
         // 1. Validate.
@@ -37,7 +38,7 @@ class InquiryController extends Controller
         // 2. Prevent accidental double-submits from the same IP.
         $lock = Cache::lock('inquiry:' . $request->ip(), 10);
         if (! $lock->get()) {
-            return redirect()->route('home')
+            return Redirect::route('home')
                 ->with('error', 'Please wait a moment before submitting again.');
         }
 
@@ -65,7 +66,7 @@ class InquiryController extends Controller
 
             $lock->release();
 
-            return redirect()->route('home')
+            return Redirect::route('home')
                 ->withInput()
                 ->with('error', 'Unable to save your request right now. Please try again or WhatsApp us on +254 734 591 543.');
         }
@@ -101,8 +102,7 @@ class InquiryController extends Controller
 
         $lock->release();
 
-        return redirect()
-            ->route('inquiry.thank-you', ['quote' => $quote->id])
+        return Redirect::route('inquiry.thank-you', ['quote' => $quote->id])
             ->with('success', 'Your safari quote request has been sent!');
     }
 
