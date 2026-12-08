@@ -59,6 +59,18 @@
             @enderror
         </div>
 
+        <div class="bg-indigo-night bg-opacity-30 p-6 border border-dust-mite rounded">
+            <label class="block text-sunflare text-sm uppercase tracking-wider mb-2">Slug</label>
+            <input type="text"
+                   name="slug"
+                   value="{{ old('slug') }}"
+                   class="w-full bg-transparent border border-dust-mite p-4 text-raw-linen focus:border-sunflare focus:outline-none @error('slug') border-red-500 @enderror"
+                   placeholder="Enter a slug for the post...">
+            @error('slug')
+                <p class="mt-2 text-red-500 text-sm">{{ $message }}</p>
+            @enderror
+        </div>
+
         {{-- Category --}}
         <div class="bg-indigo-night bg-opacity-30 p-6 border border-dust-mite rounded">
             <label class="block text-sunflare text-sm uppercase tracking-wider mb-2">Category</label>
