@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-11-25/server-card.schema.json",
+  "version": "1.0",
+  "serverInfo": {
+    "name": "com.vumbiventures.travel",
+    "title": "Vumbi Ventures Travel",
+    "version": "1.0.0",
+    "description": "Read-only travel package search for active Vumbi Ventures partner trips across Kenya and East Africa."
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://vumbiventures.com/api/mcp"
+  },
+  "authentication": {
+    "required": false
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "tools": [
+    {
+      "name": "search_vumbi_trip_packages",
+      "title": "Search Vumbi Ventures trip packages",
+      "description": "Search active partner trip packages by destination or location. Returns package titles, locations, listed prices in Kenyan shillings (KES), and links to package details. Does not book trips or submit enquiries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Destination or location, such as Maasai Mara, Nakuru, or Diani Beach.",
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
