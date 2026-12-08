@@ -1,0 +1,32 @@
+# Vumbi Ventures
+
+> Travel discovery and storytelling for Kenya and East Africa, connecting travellers with vetted local partners.
+
+Vumbi Ventures is a Kenya-based travel discovery and storytelling company in Nakuru. It connects travellers with vetted local partners for trips across Kenya and East Africa. Vumbi Ventures does not operate vehicles itself; partner operators deliver trips.
+
+## Plan a trip
+
+- [Find a trip](https://vumbiventures.com/discover): Search destinations and explore trip options.
+- [All trips](https://vumbiventures.com/tours): Browse available partner trips and starting prices.
+- [Adventure trips](https://vumbiventures.com/trips/adventure): Hikes, climbs and multi-day expeditions.
+- [Youth trips](https://vumbiventures.com/trips/youth): Budget trips and shared departures.
+- [Group trips](https://vumbiventures.com/trips/groups): Options for families, friends, schools and teams.
+- [Services](https://vumbiventures.com/services): How Vumbi Ventures helps travellers plan.
+
+## About and help
+
+- [About Vumbi Ventures](https://vumbiventures.com/about): How the company works with local trip partners.
+- [Frequently asked questions](https://vumbiventures.com/faq): Answers about the company, trips, prices and bookings.
+- [Contact](https://vumbiventures.com/contact): Get in touch about trip planning.
+
+## Guides and destinations
+
+- [Field Notes and travel guides](https://vumbiventures.com/blog): Travel stories, cultural encounters and African history.
+- [Destinations](https://vumbiventures.com/destinations): Explore destination information.
+- [Culture and stories](https://vumbiventures.com/culture): Explore cultural content and stories.
+- [Sitemap](https://vumbiventures.com/sitemap.xml): Discover public pages and trip listings.
+
+## Machine-readable tools
+
+- [MCP Server Card](https://vumbiventures.com/.well-known/mcp/server-card.json): Describes the read-only trip-package search tool.
+- [MCP endpoint](https://vumbiventures.com/api/mcp): Streamable HTTP endpoint for supported MCP tools.
