@@ -45,7 +45,11 @@ test('article pages publish Article and FAQPage schema with a real description',
     $res = $this->get($post->url)->assertOk();
 
     $types = collect(jsonLd($res->getContent()))->keyBy('@type');
-    expect($types)->toHaveKeys(['Article', 'FAQPage', 'TravelAgency', 'WebSite'])
+    $business = collect(jsonLd($res->getContent()))->first(fn ($node) => in_array('Organization', (array) ($node['@type'] ?? []), true));
+
+    expect($types)->toHaveKeys(['Article', 'FAQPage', 'WebSite'])
+        ->and($business)->not->toBeNull()
+        ->and($business['@type'])->toContain('Organization')->toContain('TravelAgency')
         ->and($types['Article']['description'])->toContain('Key Facts Height')
         ->and($types['Article']['articleSection'])->toBe('Destination Guide')
         ->and($types['Article']['publisher'])->toBe(['@id' => url('/') . '#organization'])
@@ -61,10 +65,11 @@ test('articles without an FAQ section get no FAQPage schema', function () {
 
 test('organization schema points at the homepage with a stable id and the configured contact details', function () {
     $post = aeoPost();
-    $org = collect(jsonLd($this->get($post->url)->getContent()))->firstWhere('@type', 'TravelAgency');
+    $org = collect(jsonLd($this->get($post->url)->getContent()))->first(fn ($node) => in_array('Organization', (array) ($node['@type'] ?? []), true));
 
     expect($org['url'])->toBe(url('/'))
         ->and($org['@id'])->toBe(url('/') . '#organization')
+        ->and($org['@type'])->toContain('Organization')->toContain('TravelAgency')
         ->and($org['email'])->toBe(config('seo.email'))
         ->and($org['email'])->not->toBe('info@vumbiventures.com')
         ->and($org)->not->toHaveKey('openingHours');
@@ -84,6 +89,7 @@ test('robots.txt allows AI search crawlers and keeps private paths blocked for t
 
     expect($robots)->toContain('User-agent: OAI-SearchBot')->toContain('User-agent: PerplexityBot')
         ->toContain('User-agent: Claude-SearchBot')->toContain('Disallow: /admin/')
+        ->toContain('Content-Signal: search=yes, ai-train=no')
         ->not->toMatch('/^User-agent: GPTBot/m');
 });
 

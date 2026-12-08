@@ -47,13 +47,14 @@
     {{-- Structured Data (site-wide) --}}
     @php
         $schemas = [];
-        
-        // Organization (TravelAgency). One stable @id so every page points at the same entity.
+
+        // The business is both an Organization and a more specific TravelAgency.
+        // Keep one entity with a stable @id so all pages refer to the same business node.
         $orgId = url('/') . '#organization';
         $seoSameAs = array_values(array_filter((array) config('seo.same_as')));
         $schemas[] = array_filter([
             '@context' => 'https://schema.org',
-            '@type' => 'TravelAgency',
+            '@type' => ['Organization', 'TravelAgency'],
             '@id' => $orgId,
             'name' => config('seo.name'),
             'alternateName' => config('seo.alternate_name') ?: null,
@@ -177,7 +178,7 @@
         <div class="bg-white p-6 rounded-2xl shadow-xl flex items-center gap-3">
             <svg class="animate-spin h-8 w-8 text-[#8B5A2B]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <path class="opacity-75" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
             <span class="font-medium text-slate-800">Loading expedition details...</span>
         </div>
@@ -239,7 +240,7 @@
                         <p>No safari packages found matching your query yet. Tell us what you have in mind and we'll build a custom itinerary.</p>
                         <div class="flex justify-center gap-4 mt-3">
                             <a href="{{ route('contact') }}" data-gtag-event="no_results_quote_click" class="text-amber-400 hover:text-amber-300 font-semibold">Get a custom quote</a>
-                            <a :href="'https://wa.me/{{ config('services.whatsapp.number') }}?text=' + encodeURIComponent('Hi Vumbi Ventures, I searched for ' + search + ' and would like help planning a safari.')"
+                            <a :href="'https://wa.me/{{ config('services.whatsapp.number') }}?text=' + encodeURIComponent('Hi Vumbi Ventures, I searched for ' + search + ' and would like help planning a trip.')"
                                 target="_blank" rel="noopener"
                                 data-gtag-event="whatsapp_click" data-gtag-params='{"placement":"search_modal_no_results"}'
                                 class="text-green-400 hover:text-green-300 font-semibold">WhatsApp us</a>
