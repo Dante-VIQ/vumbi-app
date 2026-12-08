@@ -8,12 +8,15 @@ use Illuminate\Routing\Controller;
 
 class HomePageController extends Controller
 {
+    private const RESOURCE_LINK = '<https://vumbiventures.com/llms.txt>; rel="describedby"; type="text/plain"; title="LLM site guide"';
+
     public function home(Request $request)
     {
         if ($request->prefers(['text/markdown', 'text/html']) === 'text/markdown') {
             return response($this->markdownRepresentation())
                 ->header('Content-Type', 'text/markdown; charset=utf-8')
-                ->header('Vary', 'Accept');
+                ->header('Vary', 'Accept')
+                ->header('Link', self::RESOURCE_LINK);
         }
 
         $blogs = Blog::latest()
@@ -25,7 +28,9 @@ class HomePageController extends Controller
             ->latest()
             ->first();
 
-        return view('home', compact('blogs', 'featuredBlog'));
+        return response()
+            ->view('home', compact('blogs', 'featuredBlog'))
+            ->header('Link', self::RESOURCE_LINK);
     }
 
     private function markdownRepresentation(): string
