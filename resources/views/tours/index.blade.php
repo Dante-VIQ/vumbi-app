@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'East Africa Safari & Tour Marketplace')
-@section('description', 'Find and book your perfect adventure in Kenya, Tanzania & beyond. Compare tours, safaris, and cultural experiences across East Africa.')
-@section('keywords', 'East Africa safari, Kenya tours, Tanzania safari, book African safari, African tour operator, adventure travel Africa')
+@section('title', 'Kenya Safari Packages & Maasai Mara Tours | Vumbi Ventures')
+@section('description', 'Compare Kenya safari packages: Maasai Mara from Nairobi, Lake Nakuru day trips, budget group safaris and East Africa tours with prices shown up front.')
+@section('keywords', 'Kenya safari packages, Maasai Mara tour packages, budget safari Kenya, group joining safari, day trips from Nakuru')
 
 @push('schema')
 @php
@@ -21,7 +21,7 @@
                 "position" => $index + 1,
                 "url" => route('tours.show', $pkg),
                 "name" => $pkg->title ?? $pkg->name,
-                "image" => $pkg->featured_image ? asset('storage/' . $pkg->featured_image) : ($pkg->image ?: asset('images/og-default.jpg')),
+                "image" => $pkg->imageUrl(),
                 "description" => \Illuminate\Support\Str::limit($pkg->short_description ?? $pkg->description, 120)
             ];
         })->toArray()
@@ -227,7 +227,7 @@
                         @foreach ($packages as $pkg)
                             @php
                                 $pkgTitle = $pkg->title ?? $pkg->name;
-                                $pkgImg = $pkg->featured_image ? asset('storage/' . $pkg->featured_image) : ($pkg->image ?: 'https://picsum.photos/400/250?random=' . $pkg->id);
+                                $pkgImg = $pkg->imageUrl();
                             @endphp
                             <a href="{{ route('tours.show', $pkg) }}"
                                 class="group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#8B5A2B]/60 transition duration-300 hover:-translate-y-1 flex flex-col">

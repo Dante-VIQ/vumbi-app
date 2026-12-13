@@ -47,6 +47,8 @@ class PartnerPackageController extends Controller
             'accommodation_style' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Persona::accommodationStyles()))],
         ]);
 
+        $validated['active'] = $request->boolean('active');
+
         // Unticked boxes send nothing: store an explicit empty list so tags can be cleared.
         $validated['audiences'] = $validated['audiences'] ?? [];
         $validated['interests'] = $validated['interests'] ?? [];
@@ -92,6 +94,8 @@ class PartnerPackageController extends Controller
             'budget_band' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Persona::budgetBands()))],
             'accommodation_style' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Persona::accommodationStyles()))],
         ]);
+
+        $validated['active'] = $request->boolean('active');
 
         // Unticked boxes send nothing: store an explicit empty list so tags can be cleared.
         $validated['audiences'] = $validated['audiences'] ?? [];

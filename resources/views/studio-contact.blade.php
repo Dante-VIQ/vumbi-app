@@ -18,6 +18,9 @@
             </p>
         </div>
 
+        @if (session('error'))
+                    <div role="alert" class="mb-4 p-4 rounded-xl bg-red-100 text-red-800 text-sm">{{ session('error') }}</div>
+                @endif
         @if (session('success'))
             <div class="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
                 {{ session('success') }}

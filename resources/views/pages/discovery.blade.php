@@ -415,10 +415,10 @@
                                     <div class="flex items-center justify-between mt-4">
                                         <span class="text-2xl font-bold text-green-400"
                                             x-text="'$' + Math.round(Number(pkg.price) / {{ \App\Support\Money::rate() }}).toLocaleString()"></span>
-                                        <button @click="$dispatch('open-booking', { packageId: pkg.id })"
+                                        <a :href="'/tours/' + pkg.slug"
                                             class="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded-xl font-medium transition">
-                                            Book Now
-                                        </button>
+                                            View &amp; book
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -451,20 +451,19 @@
                         <button @click="openGeneralBooking = false" class="text-zinc-400 hover:text-white">✕</button>
                     </div>
                     <input type="text" x-model="search"
-                        @input.debounce.300ms="fetch('/api/packages/search?q='+search).then(r=>r.json()).then(d=>packages=d)"
+                        @input.debounce.300ms="fetch('/api/packages/search?q='+encodeURIComponent(search)).then(r=>r.json()).then(d=>packages=d)"
                         placeholder="Where do you want to go? (e.g. Maasai Mara)"
                         class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder-zinc-400 focus:border-green-400 outline-none mb-4">
                     <div class="max-h-64 overflow-y-auto space-y-3">
                         <template x-for="pkg in packages" :key="pkg.id">
-                            <div class="flex items-center justify-between p-3 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition cursor-pointer"
-                                @click="openGeneralBooking = false; $dispatch('open-booking', { packageId: pkg.id })">
+                            <a :href="'/tours/' + pkg.slug" class="flex items-center justify-between p-3 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition">
                                 <div>
                                     <div x-text="pkg.title" class="font-medium"></div>
                                     <div x-text="pkg.location" class="text-sm text-zinc-400"></div>
                                 </div>
                                 <span x-text="'$' + Math.round(Number(pkg.price) / {{ \App\Support\Money::rate() }}).toLocaleString()"
                                     class="text-green-400 font-semibold"></span>
-                            </div>
+                            </a>
                         </template>
                         <div x-show="search && !packages.length" class="text-center text-zinc-400 py-4 text-sm">
                             <p>No packages found for this destination yet.</p>
@@ -478,45 +477,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- ============================================= -->
-        <!-- 5. BOOKING REQUEST MODAL                       -->
-        <!-- ============================================= -->
-        <div x-data="bookingModal()" x-show="open" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div class="bg-zinc-900 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl border border-zinc-800"
-                @click.away="open = false">
-                <h3 class="text-xl font-bold mb-4">Book This Trip</h3>
-                <form @submit.prevent="submitBooking">
-                    <input type="hidden" x-model="packageId">
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium mb-1">Your Name *</label>
-                        <input type="text" x-model="form.name" required
-                            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3">
-                    </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium mb-1">Phone Number *</label>
-                        <input type="text" x-model="form.phone" required
-                            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3">
-                    </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium mb-1">Email (optional)</label>
-                        <input type="email" x-model="form.email"
-                            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3">
-                    </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1">Notes (optional)</label>
-                        <textarea x-model="form.notes" rows="2" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3"></textarea>
-                    </div>
-                    <div class="flex justify-end gap-3">
-                        <button type="button" @click="open = false"
-                            class="px-6 py-2 border border-zinc-700 rounded-xl">Cancel</button>
-                        <button type="submit"
-                            class="px-6 py-2 bg-green-600 hover:bg-green-500 text-white rounded-xl font-medium">Send Request</button>
-                    </div>
-                </form>
             </div>
         </div>
 
@@ -626,59 +586,6 @@
                 }
             }));
 
-            Alpine.data('bookingModal', () => ({
-                open: false,
-                packageId: null,
-                form: { name: '', phone: '', email: '', notes: '' },
-
-                openForPackage(pkgId) {
-                    this.packageId = pkgId;
-                    this.form = { name: '', phone: '', email: '', notes: '' };
-                    this.open = true;
-                },
-
-                async submitBooking() {
-                    try {
-                        const res = await fetch('/api/partner-leads', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                            },
-                            body: JSON.stringify({
-                                customer_name: this.form.name,
-                                customer_phone: this.form.phone,
-                                customer_email: this.form.email,
-                                package_id: this.packageId,
-                                notes: this.form.notes
-                            })
-                        });
-
-                        if (res.ok) {
-                            alert('Request sent! We’ll contact you shortly.');
-                            this.open = false;
-                        } else {
-                            const err = await res.json();
-                            alert(err.message || 'Something went wrong. Please try again.');
-                        }
-                    } catch (e) {
-                        alert('Network error. Please try again.');
-                    }
-                }
-            }));
-        });
-
-        function dispatchBookingEvent(pkgId) {
-            window.dispatchEvent(new CustomEvent('open-booking', { detail: { packageId: pkgId } }));
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            window.addEventListener('open-booking', (e) => {
-                const modal = document.querySelector('[x-data*="bookingModal"]');
-                if (modal && modal._x_dataStack) {
-                    modal._x_dataStack[0].openForPackage(e.detail.packageId);
-                }
-            });
         });
     </script>
 @endsection

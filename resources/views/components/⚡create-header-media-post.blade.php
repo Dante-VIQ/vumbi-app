@@ -17,11 +17,13 @@ new class extends Component
     protected $rules = [
         'title'   => 'required|string|max:255',
         'body'    => 'required|string',
-        'media'   => 'required|file|max:20480', // 20MB max
+        'media'   => 'required|file|mimes:jpg,jpeg,png,webp,avif,mp4,webm|max:20480', // 20MB max, media only
         'location'=> 'nullable|string|max:255',
     ];
 public function save()
 {
+    abort_unless(Auth::user()?->hasAnyRole(['master', 'engineer']), 403);
+
     $validated = $this->validate();
 
     $mediaPath = null;

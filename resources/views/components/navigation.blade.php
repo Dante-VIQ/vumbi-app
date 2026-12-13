@@ -31,8 +31,8 @@
             @php
                 $navItems = [
                     ['name' => 'Safaris', 'route' => 'tours.index', 'url' => '/tours', 'icon' => 'fas fa-compass'],
-                    ['name' => 'Destinations', 'route' => 'destinations.index', 'url' => '/destinations', 'icon' => 'fas fa-map-marked-alt'],
-                    ['name' => 'Cultures', 'route' => 'cultures.give', 'url' => '/cultures', 'icon' => 'fas fa-feather-alt'],
+                    ['name' => 'Destinations', 'route' => 'destinations.give', 'url' => '/destinations', 'icon' => 'fas fa-map-marked-alt'],
+                    ['name' => 'Cultures', 'route' => 'cultures.give', 'url' => '/culture', 'icon' => 'fas fa-feather-alt'],
                     ['name' => 'Stories', 'route' => 'blog', 'url' => '/blog', 'icon' => 'fas fa-book-open'],
                     ['name' => 'About Us', 'route' => 'about', 'url' => '/about', 'icon' => 'fas fa-info-circle'],
                     ['name' => 'Contact', 'route' => 'contact', 'url' => '/contact', 'icon' => 'fas fa-envelope'],

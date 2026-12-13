@@ -194,6 +194,9 @@
                 <h2 class="text-2xl font-semibold mb-2">Send Us a Message</h2>
                 <p class="text-sm text-[#5C5C5C] mb-6">Fill out your details and we will reply within 24 business hours.</p>
 
+                @if (session('error'))
+                    <div role="alert" class="mb-4 p-4 rounded-xl bg-red-100 text-red-800 text-sm">{{ session('error') }}</div>
+                @endif
                 @if(session('success'))
                     <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-center gap-2">
                         <i class="fas fa-check-circle text-green-600"></i> {{ session('success') }}
@@ -233,7 +236,7 @@
                     </div>
                     {{-- <div>
                         <p class="text-xs text-[#5C5C5C]">Safari & Travel Support:</p>
-                        <a href="mailto:info@vumbiventures.com" class="text-[#8B5A2B] font-medium hover:underline">info@vumbiventures.com</a>
+                        <a href="mailto:africa@vumbiventures.com" class="text-[#8B5A2B] font-medium hover:underline">africa@vumbiventures.com</a>
                     </div> --}}
                 </div>
             </div>

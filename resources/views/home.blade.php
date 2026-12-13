@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Vumbi Ventures | Africa Travel Guides, Safaris & Stories')
-@section('description', 'Real stories, live prices, and authentic experiences from Kenya to Cape Town. Explore African travel guides, culture, and history from those who know it best.')
-@section('keywords', 'Africa travel, authentic African experiences, Kenya travel, Tanzania safari, African culture, travel stories, Vumbi Ventures')
+@section('title', 'Kenya Safari Packages & East Africa Trips | Vumbi Ventures')
+@section('description', 'Real stories, live prices and Kenya safari packages: Maasai Mara tours, budget and group trips with vetted local partners in Nakuru.')
+@section('keywords', 'Kenya safari packages, Maasai Mara safari from Nairobi, budget safari Kenya, group joining safari, Nakuru tours, East Africa travel')
 
 @push('structured-data')
 @php

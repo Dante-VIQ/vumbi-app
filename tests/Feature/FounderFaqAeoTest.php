@@ -61,7 +61,7 @@ test('a real portrait replaces the scenic image and the section hides when the n
 
 test('the organization entity carries the definition, founder and expertise', function () {
     $html = $this->get('/faq')->getContent();
-    $org = collect(faqJsonLd($html))->firstWhere('@type', 'TravelAgency');
+    $org = collect(faqJsonLd($html))->first(fn ($n) => in_array('TravelAgency', (array) ($n['@type'] ?? []), true));
 
     expect($org['description'])->toBe(config('seo.definition'))
         ->and($org['alternateName'])->toBe('Vumbi')

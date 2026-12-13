@@ -1,8 +1,6 @@
 import './bootstrap';
 import './webmcp';
 
-import Alpine from 'alpinejs';
-
 import flatpickr from 'flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 
@@ -12,15 +10,11 @@ import 'flatpickr/dist/plugins/monthSelect/style.css';
 // Brand skin — imported last so it wins the cascade over Tailwind Preflight.
 import '../css/flatpickr-theme.css';
 
-window.Alpine = Alpine;
 window.flatpickr = flatpickr;
 window.monthSelectPlugin = monthSelectPlugin;
 
-/* ============================================================
- *  Register every Alpine component inside `alpine:init`.
- *  Do NOT call Alpine.start() in here — Alpine.start() is what
- *  fires this event, so calling it again recurses infinitely.
- * ============================================================ */
+/* Livewire bundles Alpine and starts it (@livewireScripts). Importing or starting a
+ * second copy breaks clicks, modals and wire: bindings, so only register components here. */
 document.addEventListener('alpine:init', () => {
 
 Alpine.data('travelMonthPicker', () => ({
@@ -148,8 +142,3 @@ Alpine.data('travelMonthPicker', () => ({
     }));
 
 });
-
-/* ============================================================
- *  Start Alpine exactly ONCE, at the bottom, outside listeners.
- * ============================================================ */
-Alpine.start();

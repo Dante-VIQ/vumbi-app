@@ -5,22 +5,13 @@ namespace App\Http\Controllers;
 use App\Mail\ContactFormSubmitted;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 
 class ContactController extends Controller
 {
     public function submit(Request $request)
 {
- $key = 'contact-form:' . $request->ip();
-
-    if (RateLimiter::tooManyAttempts($key, 3)) {
-        return response()->json([
-            'message' => 'Too many submissions. Please try again later.'
-        ], 429);
-    }
-  RateLimiter::hit($key, 600); // 600 seconds = 10 minutes
-  
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'email' => 'required|email',
@@ -42,7 +33,14 @@ class ContactController extends Controller
     $to = in_array($validated['inquiry_type'], ['web_dev', 'seo'], true)
         ? config('mail.studio_email', 'studio@vumbiventures.com')
         : 'africa@vumbiventures.com';
-    Mail::to($to)->send(new ContactFormSubmitted($validated));
+    try {
+        Mail::to($to)->send(new ContactFormSubmitted($validated));
+    } catch (\Throwable $e) {
+        // The enquiry is not stored anywhere else, so keep it in the log for follow-up.
+        Log::error('Contact enquiry mail failed', ['error' => $e->getMessage(), 'enquiry' => $validated]);
+
+        return redirect()->back()->withInput()->with('error', 'We could not send your message just now. Please WhatsApp us on +254 734 591543.');
+    }
 
     // Optionally store in database
 

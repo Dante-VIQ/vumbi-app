@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@section('title', 'African Cultures & Peoples of East Africa | Vumbi Ventures')
+@section('description', 'Stories of the peoples, traditions and cultural experiences of Kenya and East Africa, for travellers who want more than a game drive.')
+@section('keywords', 'African culture, Kenya cultural tours, Maasai culture, East African traditions')
+
 @section('content')
 <div class="min-h-screen bg-zinc-950 text-white selection:bg-[#8B5A2B] selection:text-white">
     
@@ -31,7 +35,7 @@
                             ? (Str::startsWith($rawImagePath, ['http://', 'https://']) 
                                 ? $rawImagePath 
                                 : asset('storage/' . $rawImagePath))
-                            : 'https://picsum.photos/600/400?random=' . $culture->id;
+                            : asset('images/og-default.jpg');
                     @endphp
 
                     <a href="{{ route('pages.culture', $culture->slug ?? $culture) }}"

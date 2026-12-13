@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', $package->meta_title ?: $package->title . ' | Vumbi Ventures')
-@section('description', $package->meta_description ?: Str::limit($package->short_description ?? $package->description, 160))
-@section('keywords', $package->meta_keywords ?: 'safari, tour, Kenya, Tanzania, adventure')
+@section('title', $package->title . ' | ' . $package->location . ' | Vumbi Ventures')
+@section('description', Str::limit(strip_tags($package->description), 160))
+@section('keywords', $package->location . ' safari, ' . $package->location . ' tour package, Kenya safari packages, ' . $package->title)
 
-@section('og_title', $package->meta_title ?: $package->title)
-@section('og_description', $package->meta_description ?: Str::limit($package->short_description ?? $package->description, 160))
-@section('og_image', $package->featured_image ? asset('storage/' . $package->featured_image) : asset('images/og-default.jpg'))
+@section('og_title', $package->title)
+@section('og_description', Str::limit(strip_tags($package->description), 160))
+@section('og_image', $package->imageUrl())
 
 @section('canonical', url()->current())
 @section('robots', 'index, follow')
@@ -25,7 +25,7 @@
         "@type" => "TouristTrip",
         "name" => $package->title,
         "description" => Str::limit($package->description, 160),
-        "image" => $package->featured_image ? asset('storage/' . $package->featured_image) : asset('images/og-default.jpg'),
+        "image" => $package->imageUrl(),
         "itinerary" => [
             "@type" => "ItemList",
             "itemListElement" => collect($itinerary)->map(function ($item, $index) {
@@ -42,7 +42,7 @@
             "@type" => "Offer",
             "price" => \App\Support\Money::usdValue($package->price),
             "priceCurrency" => "USD",
-            "availability" => $package->is_available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            "availability" => 'https://schema.org/InStock',
             "url" => url()->current(),
             "validFrom" => now()->toIso8601String(),
             "priceValidUntil" => now()->addYear()->toIso8601String()
@@ -74,7 +74,7 @@
     <div class="min-h-screen bg-zinc-950 text-white">
         <!-- Hero Header -->
         <div class="h-96 bg-cover bg-center relative"
-            style="background-image: url('{{ $package->image ? asset('storage/' . $package->image) : 'https://picsum.photos/1200/600?random=' . $package->id }}')">
+            style="background-image: url('{{ $package->imageUrl() }}')">
             <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
             <div class="absolute bottom-0 left-0 right-0 p-8 max-w-5xl mx-auto">
                 <span class="text-xs font-semibold text-green-400 uppercase tracking-widest bg-zinc-900/90 backdrop-blur border border-zinc-800 px-3 py-1 rounded-full">
@@ -192,7 +192,7 @@
                                 <a href="{{ route('tours.show', $similarTour) }}"
                                     class="group bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden hover:border-green-500/50 transition duration-300">
                                     <div class="h-32 bg-cover bg-center group-hover:scale-105 transition duration-500"
-                                        style="background-image: url('{{ $similarTour->image ? asset('storage/' . $similarTour->image) : 'https://picsum.photos/200/150?random=' . $similarTour->id }}')">
+                                        style="background-image: url('{{ $similarTour->imageUrl() }}')">
                                     </div>
                                     <div class="p-3">
                                         <h4 class="font-medium text-sm text-zinc-200 line-clamp-1 group-hover:text-green-400 transition">{{ $similarTour->title }}</h4>
@@ -258,7 +258,7 @@
                                          x-transition:leave="ease-in duration-200" 
                                          x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" 
                                          x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-                                         class="inline-block align-bottom bg-zinc-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-zinc-800">
+                                         class="relative z-10 inline-block w-full align-bottom bg-zinc-900 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-zinc-800">
                                         <livewire:booking-modal :partner-package-id="$package->id" />
                                     </div>
                                 </div>

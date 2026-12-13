@@ -107,7 +107,7 @@ return [
     // <x-whatsapp-cta> component. Override with WHATSAPP_NUMBER in .env.
     'whatsapp' => [
         // Digits only (no "+" or spaces) so it can go straight into wa.me links.
-        'number' => preg_replace('/\D/', '', (string) env('WHATSAPP_NUMBER', '254745781236')),
+        'number' => preg_replace('/\D/', '', (string) env('WHATSAPP_NUMBER', '254734591543')),
     ],
 
     'internal' => [

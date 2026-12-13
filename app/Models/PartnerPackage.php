@@ -113,6 +113,35 @@ protected static function booted(): void
         return $query->whereRaw('LOWER(location) LIKE ?', ['%' . strtolower($location) . '%']);
     }
 
+    /**
+     * One string per day ("Title\nDescription"). Imported tours are stored as
+     * title/description pairs, which used to crash the tour page and admin form.
+     */
+    public function getItineraryAttribute($value): array
+    {
+        $days = is_string($value) ? (json_decode($value, true) ?: []) : ($value ?: []);
+
+        return array_values(array_map(
+            fn ($day) => is_array($day)
+                ? trim(($day['title'] ?? '') . "\n" . ($day['description'] ?? ''))
+                : (string) $day,
+            (array) $days
+        ));
+    }
+
+    /** Admin stores either a full URL or a storage path; both must display. */
+    public function imageUrl(): string
+    {
+        $image = (string) $this->image;
+
+        return match (true) {
+            $image === '' => asset('images/og-default.jpg'),
+            str_starts_with($image, 'http://'), str_starts_with($image, 'https://') => $image,
+            str_starts_with($image, '/'), str_starts_with($image, 'images/') => asset($image),
+            default => asset('storage/' . $image),
+        };
+    }
+
     public function setItineraryAttribute($value)
 {
     // If it's a string (from a textarea), parse it into structured data

@@ -7,34 +7,18 @@ use Livewire\Attributes\Validate;
 
 class BookingFormObject extends Form
 {
-    // Step 1
-    #[Validate('required|date|after:today', message: 'Please choose a start date.')]
+    #[Validate('required|date|after:today', message: 'Please choose a start date (from tomorrow onwards).')]
     public ?string $start_date = null;
 
-    // Step 2
-    #[Validate('required|string|max:100')]
+    #[Validate('required|string|max:100', message: 'Please enter your name.')]
     public ?string $first_name = null;
 
-    #[Validate('required|email')]
+    // The form labels this optional, so it must not block a booking.
+    #[Validate('nullable|email', message: 'Please check the email address, or leave it empty.')]
     public ?string $email = null;
 
-    #[Validate('required|string|min:10')]
+    #[Validate('required|string|max:30|regex:/^[0-9+\-() ]{9,30}$/', message: 'Please enter your WhatsApp number, e.g. +254 712 345678.')]
     public ?string $phone = null;
 
-
-    // Step 3 (optional message, opt‑in)
     public ?string $message = null;
-
-    // Define which fields belong to each step
-    protected function stepRules(int $step): array
-    {
-        return [
-            'start_date' => 'required|date|after:today',
-            'first_name' => 'required|string|max:100',
-            'email' => 'required|email',
-            'phone' => 'required|string|min:10',
-
-        ];
-    }
-
 }

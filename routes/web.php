@@ -10,7 +10,6 @@ use App\Http\Controllers\CultureController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\InquiryController;
-use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RedirectController;
@@ -29,7 +28,6 @@ Route::post('/quiz', [\App\Http\Controllers\QuizController::class, 'submit'])->m
 Route::get('/faq', \App\Http\Controllers\FaqController::class)->name('faq');
 Route::get('/llms.txt', \App\Http\Controllers\LlmsController::class)->name('llms');
 
-Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/', [HomePageController::class, 'home'])->name('home');
 
 Route::get('/go/{source}/{tourId}', [RedirectController::class, 'affiliate'])
@@ -37,7 +35,19 @@ Route::get('/go/{source}/{tourId}', [RedirectController::class, 'affiliate'])
     ->name('affiliate.redirect');
 
 Route::get('/culture', [CulturalController::class, 'index'])->name('cultures.give');
-Route::get('/culture/{culture:id}', [CulturalController::class, 'show'])->name('pages.culture');
+Route::get('/culture/{culture}', function (string $culture) {
+    $record = Culture::where('slug', $culture)->first();
+
+    if (! $record && ctype_digit($culture)) {
+        $record = Culture::findOrFail((int) $culture);
+        if ($record->slug) {
+            return redirect()->route('pages.culture', $record->slug, 301);
+        }
+    }
+
+    return app(CulturalController::class)->show($record ?? abort(404));
+})->name('pages.culture');
+Route::permanentRedirect('/cultures', '/culture');
 
 Route::get('/destinations', [PlaceController::class, 'index'])->name('destinations.give');
 Route::get('/destinations/{destination}', [PlaceController::class, 'show'])->name('pages.destination');
@@ -73,7 +83,7 @@ Route::get('/newsletter/unsubscribe/{id}', [\App\Http\Controllers\NewsletterUnsu
 Route::post('/newsletter/unsubscribe/{id}', [\App\Http\Controllers\NewsletterUnsubscribeController::class, 'destroy'])
     ->whereNumber('id')->middleware('signed')->name('newsletter.unsubscribe.confirm');
 Route::view('/ecosystem', 'pages.ecosystem');
-Route::view('/header', 'pages.header-media');
+Route::view('/header', 'pages.header-media')->middleware(['auth', 'role:master|engineer']);
 Route::view('/studio', 'studio');
 Route::view('/studio/contact', 'studio-contact', [
     'title' => 'Contact Vumbi Tech Studio',
@@ -87,15 +97,14 @@ Route::get('/studio/case-studies/{slug}', function (string $slug) {
 Route::view('/demo', 'demo');
 
 Route::get('/booking/{partnerPackage:slug}', function (PartnerPackage $partnerPackage) {
+    abort_unless($partnerPackage->active, 404);
+
     return view('booking', compact('partnerPackage'));
 })->name('booking');
 
-Route::post('/contact', [ContactController::class, 'submit'])
-    ->name('contact.submit');
-
 Route::prefix('discover')->group(function () {
     Route::get('/', [DiscoveryController::class, 'index'])->name('discover.index');
-    Route::post('/search', [DiscoveryController::class, 'search'])->name('discover.search');
+    Route::match(['get', 'post'], '/search', [DiscoveryController::class, 'search'])->middleware('throttle:30,1')->name('discover.search');
     Route::get('/{country}/{city}', [CityController::class, 'show'])->name('discover.city');
 });
 
@@ -107,7 +116,10 @@ Route::prefix('tours')->name('tours.')->group(function () {
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit')->middleware('throttle:5,10');
 
 Route::get('/portfolio', function () {
-    return view('portfolio');
+    return view('portfolio', [
+        'title' => 'Daniel Maina: AI Engineer & Founder | Vumbi Tech Studio',
+        'description' => 'Portfolio of Daniel Maina, self-taught engineer and founder building booking, travel and AI products in Kenya.',
+    ]);
 })->name('portfolio');
 
 Route::get('/blog', function () {
@@ -136,15 +148,13 @@ Route::get('/blog/{blog}', function (string $blog) {
 
 Route::get('/blog/category/{category}', function ($category) {
     $blogs = Blog::where('category', $category)->latest()->paginate(12);
+    abort_if($blogs->isEmpty(), 404);
+
     return view('blog.category', compact('blogs', 'category'));
 })->name('blog.category');
 
-Route::get('/blog/tag/{tag}', function ($tag) {
-    $blogs = Blog::where('tags', 'LIKE', "%{$tag}%")
-        ->latest()
-        ->paginate(12);
-    return view('blog.tag', compact('blogs', 'tag'));
-})->name('blog.tag');
+// Posts have no tags column; send any old tag link to the blog instead of erroring.
+Route::get('/blog/tag/{tag}', fn () => redirect()->route('blog', [], 301))->name('blog.tag');
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard')->middleware('verified');
@@ -165,9 +175,9 @@ Route::middleware(['auth', 'role:master|engineer'])
         Route::view('/people', 'pages.culture-manager');
         Route::resource('packages', PartnerPackageController::class);
         Route::get('leads', [PartnerLeadController::class, 'index'])->name('leads.index');
+        Route::get('leads/export', [PartnerLeadController::class, 'export'])->name('leads.export');
         Route::get('leads/{lead}', [PartnerLeadController::class, 'show'])->name('leads.show');
         Route::patch('leads/{lead}/status', [PartnerLeadController::class, 'updateStatus'])->name('leads.update-status');
-        Route::get('leads/export', [PartnerLeadController::class, 'export'])->name('leads.export');
 
         // Email list and campaigns
         Route::get('subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');

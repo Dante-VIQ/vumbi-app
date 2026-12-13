@@ -14,6 +14,12 @@
                     Kenya and East Africa.
                 </p>
 
+                <address class="not-italic text-sm text-[#C7B5A6] mt-4 space-y-1">
+                    <p>Nakuru, Kenya</p>
+                    <p><a href="mailto:{{ config('seo.email') }}" class="hover:text-white">{{ config('seo.email') }}</a></p>
+                    <p><a href="tel:{{ config('seo.telephone') }}" class="hover:text-white">{{ config('seo.telephone') }}</a></p>
+                </address>
+
                 {{-- Social Links --}}
                 <div class="flex gap-3 mt-6">
                     <a href="https://twitter.com/vumbiventures" target="_blank" rel="noopener noreferrer"

@@ -12,7 +12,7 @@ class HomePageController extends Controller
 
     public function home(Request $request)
     {
-        if ($request->prefers(['text/markdown', 'text/html']) === 'text/markdown') {
+        if ($request->prefers(['text/html', 'text/markdown']) === 'text/markdown') {
             return response($this->markdownRepresentation())
                 ->header('Content-Type', 'text/markdown; charset=utf-8')
                 ->header('Vary', 'Accept')
@@ -30,6 +30,7 @@ class HomePageController extends Controller
 
         return response()
             ->view('home', compact('blogs', 'featuredBlog'))
+            ->header('Vary', 'Accept')
             ->header('Link', self::RESOURCE_LINK);
     }
 

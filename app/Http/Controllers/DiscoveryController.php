@@ -102,7 +102,10 @@ class DiscoveryController extends Controller
     public function search(Request $request, SearchOrchestratorService $orchestrator)
 {
     try {
-        $searchTerm = trim($request->input('q'));
+        $searchTerm = trim((string) $request->input('q'));
+        if (mb_strlen($searchTerm) < 2 || mb_strlen($searchTerm) > 100) {
+            return response()->json(['status' => 'error', 'message' => 'Please enter a destination name.'], 422);
+        }
         Log::info('Search initiated', ['query' => $searchTerm]);
 
         $searchResult = $orchestrator->search($searchTerm);
@@ -132,7 +135,7 @@ class DiscoveryController extends Controller
 
         return response()->json([
             'status' => 'error',
-            'message' => 'Search failed: ' . $e->getMessage()
+            'message' => 'Search is unavailable right now. Please try again, or message us on WhatsApp.'
         ], 500);
     }
 }

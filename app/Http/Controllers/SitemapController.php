@@ -12,7 +12,7 @@ class SitemapController extends Controller
 {
     public function index()
     {
-        $cacheKey = 'sitemap_content_v2';
+        $cacheKey = 'sitemap_content_v3';
         $cached = cache()->get($cacheKey);
 
         if ($cached && ! app()->environment('local')) {
@@ -79,7 +79,7 @@ class SitemapController extends Controller
 
         $cultures = Culture::all()
             ->map(fn ($culture) => (object) [
-                'loc' => route('pages.culture', $culture->id),
+                'loc' => route('pages.culture', $culture->slug ?: $culture->id),
                 'lastmod' => ($culture->updated_at ?? now())->toDateString(),
                 'priority' => '0.6',
                 'changefreq' => 'monthly',

@@ -71,7 +71,7 @@
     @else
         <div class="mt-6 grid md:grid-cols-3 gap-6">
             @foreach ($tours as $tour)
-                @php $img = $tour->featured_image ? asset('storage/' . $tour->featured_image) : ($tour->image ?: asset('images/og-default.jpg')); @endphp
+                @php $img = $tour->imageUrl(); @endphp
                 <a href="{{ route('tours.show', $tour->slug) }}" class="group bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden hover:shadow-md transition flex flex-col"
                     data-gtag-event="trip_card_click" data-gtag-params="{{ json_encode(['placement' => 'trip_page_' . $slug, 'tour_id' => $tour->id]) }}">
                     <div class="h-44 bg-cover bg-center" style="background-image: url('{{ $img }}')"></div>
