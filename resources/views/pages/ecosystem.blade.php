@@ -333,8 +333,8 @@
                                 <span class="text-xs bg-[#F9F5F0] px-2 py-1 rounded-full">Applications</span>
                             </div>
 
-                            <a href="/talent" class="inline-flex items-center text-[#8B5A2B] font-semibold hover:underline">
-                                Join Talent Network <i class="fas fa-arrow-right ml-2"></i>
+                            <a href="/contact" class="inline-flex items-center text-[#8B5A2B] font-semibold hover:underline">
+                                Ask about the talent network <i class="fas fa-arrow-right ml-2"></i>
                             </a>
                         </div>
                     </div>

@@ -20,10 +20,10 @@ test('homepage provides metadata, one descriptive h1, business schema and trust 
         ->and($html)->toContain('href="tel:')
         ->and($html)->toContain('href="/about"')
         ->and($html)->toContain('href="/contact"')
-        ->and($html)->toContain('href="/terms"')
+        ->and($html)->toContain('href="'.route('terms').'"')
         ->and($html)->toContain('application/ld+json');
 
-    $types = collect(jsonLd($html));
+    $types = collect(homepageJsonLd($html));
     $business = $types->first(fn ($node) => in_array('Organization', (array) ($node['@type'] ?? []), true));
 
     expect($business)->not->toBeNull()
@@ -32,7 +32,7 @@ test('homepage provides metadata, one descriptive h1, business schema and trust 
         ->and($business['sameAs'])->not->toBeEmpty();
 });
 
-function jsonLd(string $html): array
+function homepageJsonLd(string $html): array
 {
     preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $matches);
 

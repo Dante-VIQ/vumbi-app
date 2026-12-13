@@ -15,7 +15,7 @@ class TourController extends Controller
         $query = PartnerPackage::active();
 
         // Search
-        if ($search = $request->input('search')) {
+        if ($search = $request->input('search', $request->input('q'))) {
             $query->where(function($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('location', 'like', "%{$search}%");
@@ -71,12 +71,6 @@ class TourController extends Controller
                     ->take(4)
                     ->get();
 
-                        $seo = [
-        'title' => "{$package->title} – {$package->location} Safari | Vumbi Ventures",
-        'description' => Str::limit(strip_tags($package->description), 160),
-        'og_image' => $package->image ?: 'https://picsum.photos/1200/630',
-    ];
-
-        return view('tours.show', compact('package', 'similar', 'seo'));
+        return view('tours.show', compact('package', 'similar'));
     }
 }

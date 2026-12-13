@@ -14,7 +14,7 @@ class BonusArriveService
 
     public function __construct()
     {
-        $this->apiKey   = config('services.bonusarrive.api_key', '');
+        $this->apiKey   = (string) config('services.bonusarrive.api_key');
         $this->cacheTtl = config('services.bonusarrive.cache_ttl', 14400);
     }
 

@@ -84,34 +84,7 @@ $this->app->singleton(SearchOrchestratorService::class);
             Model::preventLazyLoading();
         }
 
-        View::composer('*', function ($view) {
-        $view->with('organizationSchema', [
-            "@context" => "https://schema.org",
-            "@type" => "Organization",
-            "name" => "Vumbi Ventures",
-            "url" => url('/'),
-            "logo" => asset('images/logo1.png'),
-            "sameAs" => [
-                "https://www.facebook.com/share/g/1MVnVFXkMQ/",
-                "https://linkedin.com/company/vumbi-ventures",
-                "https://instagram.com/vumbiventures"
-            ]
-        ]);
-
-        $view->with('websiteSchema', [
-            "@context" => "https://schema.org",
-            "@type" => "WebSite",
-            "name" => "Vumbi Ventures",
-            "url" => url('/'),
-            "potentialAction" => [
-                "@type" => "SearchAction",
-                "target" => url('/discover') . "?q={search_term_string}",
-                "query-input" => "required name=search_term_string"
-            ]
-        ]);
-    });
-
-    View::composer('*', SeoComposer::class);
+        View::composer('*', SeoComposer::class);
     }
 
     /**

@@ -480,16 +480,3 @@ new class extends Component {
 </div>
 
 {{-- Google Structured Data for Studio Ranking --}}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareHouse",
-  "name": "Vumbi Ventures Tech Studio",
-  "url": "https://vumbiventures.com",
-  "address": {
-    "@type": "PostalAddress",
-    "addressCountry": "KE"
-  },
-  "knowsAbout": ["Custom Software Development", "SaaS Licensing", "Healthcare Systems", "Logistics Platforms"]
-}
-</script>

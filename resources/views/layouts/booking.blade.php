@@ -7,17 +7,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('meta_title', config('app.name'))</title>
 <meta name="description" content="@yield('meta_description')">
-<meta name="keywords" content="@yield('meta_keywords')">         
 {{-- important --}}
 <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
-@hasSection('meta_keywords')
-    <meta name="keywords" content="@yield('meta_keywords')">
-@endif
+
     {{-- Primary SEO defaults — overridden per page via @stack('meta') --}}
     {{-- Page-specific meta overrides injected here --}}
         @stack('meta')
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, follow">
     <meta name="theme-color" content="#ffffff">
 
     {{-- Open Graph defaults --}}
@@ -43,33 +40,6 @@
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    {{-- Structured Data --}}
-    @php
-        $organizationSchema = [
-            "@context" => "https://schema.org",
-            "@type" => "Organization",
-            "name" => "Vumbi Ventures",
-            "url" => url('/'),
-            "logo" => asset('images/logo1.png'),
-            "sameAs" => [
-                "https://twitter.com/vumbiventures",
-                "https://linkedin.com/company/vumbi-ventures",
-                "https://instagram.com/vumbiventures"
-            ]
-        ];
-
-        $websiteSchema = [
-            "@context" => "https://schema.org",
-            "@type" => "WebSite",
-            "name" => "Vumbi Ventures",
-            "url" => url('/'),
-            "potentialAction" => [
-                "@type" => "SearchAction",
-                "target" => url('/discover') . "?q={search_term_string}",
-                "query-input" => "required name=search_term_string"
-            ]
-        ];
-    @endphp
     <script>
         var ahrefs_analytics_script = document.createElement('script');
         ahrefs_analytics_script.async = true;
@@ -86,13 +56,6 @@
       document.head.appendChild(script);
   })();
 </script>
-    <script type="application/ld+json">
-        {!! json_encode($organizationSchema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) !!}
-    </script>
-    <script type="application/ld+json">
-        {!! json_encode($websiteSchema, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) !!}
-    </script>
-
     {{-- Page-specific schema --}}
     @stack('schema')
 
@@ -135,11 +98,7 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-    <script>
-    window.addEventListener('open-booking', e => {
-        document.querySelector('[x-data]').__x.$data.openForPackage(e.detail.packageId);
-    });
-</script>
+
     {{-- Google Analytics --}}
     @production
         <!-- Google tag (gtag.js) -->

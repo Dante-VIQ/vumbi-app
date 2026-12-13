@@ -1,7 +1,7 @@
 <a href="{{ route('pages.destination', ['destination' => $destination]) }}"
     class="group bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-green-400/50 transition hover:-translate-y-1">
     <div class="h-48 bg-cover bg-center"
-        style="background-image: url('{{ $destination->image ?: 'https://picsum.photos/400/250?random=' . $destination->id }}')">
+        style="background-image: url('{{ $destination->image ?: asset('images/og-default.jpg') }}')">
     </div>
     <div class="p-5">
         <h3 class="font-semibold text-lg mt-1">{{ $destination->name }}</h3>

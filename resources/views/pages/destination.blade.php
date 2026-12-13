@@ -1,19 +1,14 @@
 @extends('layouts.app')
 
-@section('title', $destination->name . ' — Travel Guide | Vumbi Ventures')
-@section('meta_description', Str::limit(strip_tags($destination->detail ?? ''), 155))
+@section('title', $destination->name . ' Safari & Travel Guide | Vumbi Ventures')
+@section('description', Str::limit(strip_tags($destination->detail ?? ''), 155))
 
 @section('content')
 
-@push('meta')
-    <meta property="og:title" content="{{ $destination->name }} — Vumbi Ventures">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($destination->detail ?? ''), 155) }}">
-    @if($destination->media_path)
-    <meta property="og:image" content="{{ Storage::url($destination->media_path) }}">
-    @endif
-    <meta property="og:type" content="place">
-    <link rel="canonical" href="{{ url()->current() }}">
-@endpush
+@if ($destination->media_path)
+    @section('og_image', Storage::url($destination->media_path))
+@endif
+@section('og_type', 'place')
 
 @push('structured-data')
     @php

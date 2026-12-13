@@ -49,7 +49,7 @@ test('the homepage has its own description, one organization entity and the quiz
     expect($html)->toContain('Real stories, live prices')->toContain(route('quiz'));
 
     $types = collect(smokeJsonLd($html))->map(fn ($j) => json_decode($j, true)['@type'] ?? null);
-    expect($types->filter(fn ($t) => $t === 'TravelAgency'))->toHaveCount(1);
+    expect($types->filter(fn ($t) => in_array('TravelAgency', (array) $t, true)))->toHaveCount(1);
 });
 
 test('a numeric blog URL 301s and the destination 404s cleanly when unknown', function () {

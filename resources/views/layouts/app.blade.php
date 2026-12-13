@@ -98,7 +98,7 @@
                 '@type' => 'SearchAction',
                 'target' => [
                     '@type' => 'EntryPoint',
-                    'urlTemplate' => url('/tours') . '?q={search_term_string}',
+                    'urlTemplate' => url('/tours') . '?search={search_term_string}',
                 ],
                 'query-input' => 'required name=search_term_string',
             ],
@@ -108,32 +108,25 @@
             $schemas = array_merge($schemas, $pageSchemas);
         }
 
-        $breadcrumbItems = [
-            ["@type" => "ListItem", "position" => 1, "name" => "Home", "item" => url('/')]
-        ];
+        // Home has no breadcrumb. Other pages name each level from the route.
+        $crumbs = match (true) {
+            request()->routeIs('home') => [],
+            request()->routeIs('blog.show') => [['Blog', route('blog')], [$blog->title ?? 'Post', url()->current()]],
+            request()->routeIs('tours.show') => [['Tours', route('tours.index')], [$package->title ?? 'Trip', url()->current()]],
+            request()->routeIs('pages.destination') => [['Destinations', route('destinations.give')], [$destination->name ?? 'Destination', url()->current()]],
+            request()->routeIs('pages.culture') => [['Cultures', route('cultures.give')], [$culture->name ?? 'Culture', url()->current()]],
+            default => [[\Illuminate\Support\Str::headline(request()->segment(1) ?? 'Page'), url()->current()]],
+        };
 
-        if (request()->routeIs('singleblog')) {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => "Blog", "item" => route('blog')];
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 3, "name" => $blog->title ?? 'Post', "item" => url()->current()];
-        } elseif (request()->routeIs('tours.show')) {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => "Tours", "item" => route('tours.index')];
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 3, "name" => $package->title ?? 'Package', "item" => url()->current()];
-        } elseif (request()->routeIs('destinations.show')) {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => "Destinations", "item" => route('destinations.index')];
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 3, "name" => $destination->name ?? 'Destination', "item" => url()->current()];
-        } elseif (request()->routeIs('blog.index')) {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => "Blog", "item" => url()->current()];
-        } elseif (request()->routeIs('tours.index')) {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => "Tours", "item" => url()->current()];
-        } else {
-            $breadcrumbItems[] = ["@type" => "ListItem", "position" => 2, "name" => $pageName ?? 'Page', "item" => url()->current()];
+        if ($crumbs !== []) {
+            $schemas[] = [
+                "@context" => "https://schema.org",
+                "@type" => "BreadcrumbList",
+                "itemListElement" => collect([['Home', url('/')], ...$crumbs])
+                    ->map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c[0], 'item' => $c[1]])
+                    ->all(),
+            ];
         }
-
-        $schemas[] = [
-            "@context" => "https://schema.org",
-            "@type" => "BreadcrumbList",
-            "itemListElement" => $breadcrumbItems
-        ];
     @endphp
 
     {{-- Render JSON-LD Schemas --}}
@@ -220,21 +213,20 @@
                 </div>
                 
                 <input type="text" x-model="search"
-                    @input.debounce.300ms="fetch('/api/packages/search?q='+search).then(r=>r.json()).then(d=>packages=d)"
+                    @input.debounce.300ms="fetch('/api/packages/search?q='+encodeURIComponent(search)).then(r=>r.json()).then(d=>packages=d)"
                     placeholder="Where do you want to go? (e.g. Maasai Mara, Nakuru)"
                     class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:border-amber-500 outline-none mb-4">
                 
                 <div class="max-h-64 overflow-y-auto space-y-3 pr-1">
                     <template x-for="pkg in packages" :key="pkg.id">
-                        <div class="flex items-center justify-between p-3.5 bg-slate-800/80 rounded-xl hover:bg-slate-700 transition cursor-pointer border border-slate-700/50"
-                            @click="openGeneralBooking = false; $dispatch('open-booking', { packageId: pkg.id })">
+                        <a :href="'/tours/' + pkg.slug" class="flex items-center justify-between gap-3 p-3.5 bg-slate-800/80 rounded-xl hover:bg-slate-700 transition border border-slate-700/50">
                             <div>
                                 <div x-text="pkg.title" class="font-medium text-amber-400"></div>
                                 <div x-text="pkg.location" class="text-xs text-slate-300 mt-0.5"></div>
                             </div>
                             <span x-text="'$' + Math.round(Number(pkg.price) / {{ \App\Support\Money::rate() }}).toLocaleString()"
                                 class="text-white font-bold bg-amber-600/30 px-3 py-1 rounded-lg border border-amber-500/40 text-sm"></span>
-                        </div>
+                        </a>
                     </template>
                     <div x-show="search && !packages.length" class="text-center text-slate-400 py-6 text-sm">
                         <p>No safari packages found matching your query yet. Tell us what you have in mind and we'll build a custom itinerary.</p>
@@ -256,11 +248,7 @@
     @stack('scripts')
     <script defer src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js"></script>
 
-    <script>
-        window.addEventListener('open-booking', e => {
-            document.querySelector('[x-data]').__x.$data.openForPackage(e.detail.packageId);
-        });
-    </script>
+
 
     {{-- Google Analytics --}}
     @production

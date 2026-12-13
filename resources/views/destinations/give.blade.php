@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@section('title', 'Kenya & East Africa Safari Destinations | Vumbi Ventures')
+@section('description', 'Where to go on safari in Kenya and East Africa: parks, lakes and coast, with the best time to visit and trips you can book.')
+@section('keywords', 'Kenya safari destinations, best time to visit Maasai Mara, Amboseli, Lake Nakuru, Diani Beach')
+
 @section('content')
 <div class="min-h-screen bg-zinc-950 text-white selection:bg-[#8B5A2B] selection:text-white">
     
@@ -30,7 +34,7 @@
                             ? (Str::startsWith($destination->image, ['http://', 'https://']) 
                                 ? $destination->image 
                                 : asset('uploads/' . $destination->image))
-                            : 'https://picsum.photos/600/400?random=' . $destination->id;
+                            : asset('images/og-default.jpg');
                     @endphp
 
                     <a href="{{ route('pages.destination', $destination->slug ?? $destination) }}"
