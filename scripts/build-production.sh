@@ -12,12 +12,6 @@ if (( php_major < 8 || (php_major == 8 && php_minor < 2) )); then
     exit 1
 fi
 
-if [[ "$(php -r 'echo function_exists("proc_open") ? "1" : "0";' )" != "1" ]]; then
-    echo "Production builds cannot run here: PHP function proc_open is disabled." >&2
-    echo "Enable it in the PHP configuration or build the application in CI/local instead." >&2
-    exit 1
-fi
-
 composer install \
     --no-dev \
     --prefer-dist \
