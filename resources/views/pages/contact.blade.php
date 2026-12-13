@@ -236,7 +236,7 @@
                     </div>
                     {{-- <div>
                         <p class="text-xs text-[#5C5C5C]">Safari & Travel Support:</p>
-                        <a href="mailto:info@vumbiventures.com" class="text-[#8B5A2B] font-medium hover:underline">info@vumbiventures.com</a>
+                        <a href="mailto:africa@vumbiventures.com" class="text-[#8B5A2B] font-medium hover:underline">africa@vumbiventures.com</a>
                     </div> --}}
                 </div>
             </div>

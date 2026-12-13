@@ -96,7 +96,7 @@ new class extends Component
                 We are onboarding healthcare providers for early testing. Get custom setup, zero platform fees during pilot, and priority support.
             </p>
 
-            <a href="https://wa.me/254745506182?text=Hello%20Nafasi%20Team%2C%20I%27d%20like%20to%20learn%20more%20about%20becoming%20a%20pilot%20tenant." 
+            <a href="https://wa.me/254734591543?text=Hello%20Nafasi%20Team%2C%20I%27d%20like%20to%20learn%20more%20about%20becoming%20a%20pilot%20tenant." 
                target="_blank" rel="noopener noreferrer" 
                class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-lg shadow-[0_10px_30px_rgba(16,185,129,0.4)] hover:shadow-[0_15px_40px_rgba(16,185,129,0.6)] transform hover:-translate-y-1 transition-all duration-200">
                 <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.762.459 3.48 1.332 5.001l-1.416 5.169 5.291-1.387c1.467.8 3.122 1.222 4.781 1.223h.004c5.505 0 9.988-4.478 9.989-9.985 0-2.667-1.037-5.175-2.923-7.062a9.925 9.925 0 0 0-7.068-2.943zm0 18.281h-.003c-1.492 0-2.955-.4-4.233-1.16l-.303-.18-3.142.823.838-3.062-.198-.315a8.282 8.282 0 0 1-1.272-4.398c0-4.567 3.716-8.283 8.287-8.283 2.213 0 4.292.862 5.856 2.428a8.23 8.23 0 0 1 2.423 5.858c0 4.568-3.716 8.284-8.285 8.284z"/></svg>

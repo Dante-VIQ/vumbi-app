@@ -132,7 +132,7 @@
                     </div>
                     <div>
                         <p class="font-medium">{{ Auth::user()->name ?? 'Admin' }}</p>
-                        <p class="text-xs text-[#C4B9A6] truncate">{{ Auth::user()->email ?? 'admin@vumbi.com' }}</p>
+                        <p class="text-xs text-[#C4B9A6] truncate">{{ Auth::user()->email ?? 'africa@vumbiventures.com' }}</p>
                     </div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
